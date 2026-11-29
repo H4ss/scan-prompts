@@ -1,11 +1,11 @@
 ---
 id: 2026-11-29-01
 date: 2026-11-29
-version: 1
+version: 2
 contract: "0.2"
 target: opencode-build
 tickets: []
-status: draft
+status: ready
 supersedes: null
 ---
 
@@ -34,6 +34,11 @@ The rule of the maintainer, which replaces every earlier target:
 
 So ranking `v4` is the tree of v3 with facts stated the way lynceus states them. The number that judges it: **under-rated pairs**, pairs where our level is under the highest lynceus level of the pair.
 
+Two things this prompt must leave behind, besides the code:
+
+- **Every finding that lynceus rates critical, followed one by one** through our pipeline: reported by our scan or not, confirmed or not, and our level under v2, v3 and v4 with the factor that explains a difference. Ranking cannot bring back a finding the scan never reported: such a finding is counted and listed as a matter of scan coverage, never hidden in a total.
+- **A reference document** that explains how lynceus rates a finding, how anduril does, and what v4 changes, step by step. It is written to be read later by someone who was not here (Part 4).
+
 No scan and no full triage in this prompt. The ranking phase alone runs again, on confirmed findings that are already stored. Argue with evidence where you disagree.
 
 ## Inputs
@@ -60,8 +65,19 @@ Fix the definition and use it in every table of this prompt: a pair is one andur
 - the level table whose rows do not sum to its number of pairs;
 - the lynceus findings of the top two levels counted as covered in one section, and the number left when the uncovered ones are subtracted from the total in another.
 
-### A2. The pairs that lynceus rates critical
-Each of them: our level under v2 and v3, the line of the tree where it stopped, the factor that lowered it. The measures report gives such pairs and no CRITICAL of ours: say which of the two statements was wrong.
+### A2. Every lynceus critical, one by one
+One row per lynceus finding rated critical, per target, whether we cover it or not. In the versioned doc: ids, family and values only; the same table with titles and files goes under `reports/ranking-v4/`.
+
+| column | content |
+|---|---|
+| lynceus | id, family, proof status, number of entry points, reach of the most exposed one, preconditions stored |
+| on our side | class of the best match in any triage: `same place`, `covers`, `mention only`, nothing |
+| if nothing | the furthest point it reached in any run: file in no zone, file not read, read and nothing reported, reported in another family, reported then not confirmed (with the verdict) |
+| if paired | our finding id; our level under v2 and v3; our four factors next to theirs; the line of the tree where we stopped |
+
+Under the table: how many are covered, how many are rated critical by us, and for each one that is not, the single reason in one line. The measures report gives pairs with a lynceus critical and no CRITICAL of ours, after an earlier report said no lynceus critical was rated lower: say which statement was wrong.
+
+Then one table that shows how lynceus really uses its tree, from its stored findings: lynceus level against the reach of the most exposed entry point and the number of stored preconditions. In particular the number of findings that hold the reach and the preconditions of the top of the tree and are rated one level under it: for those, impact or chaining decided, and neither is stored.
 
 ### A3. Preconditions by kind, read again
 With reports that hold the two highest levels only, "kinds of preconditions that lynceus rates lower" cannot be read from the pairs. Say what that table compared. If a full report is given, redo it on every level.
@@ -78,6 +94,9 @@ One table, pairs freed by: reach alone; preconditions alone; both needed; chaini
 ### A5. With a full report (if one is given)
 Pairs against every lynceus level, under v2 and v3: the table of our level against theirs, and the pairs where we are above. It is the first measure of over-rating.
 
+### A6. What the pipeline already knows about entry points
+What recon, the threat model, the zone briefs and the coverage file store today about entry points: a list for the whole target, a list per zone, free text, nothing. Who writes it, an agent or a rule, and when. No list is built here: this only says whether K1 can read one.
+
 ## Part 2 — build: `stages.triage.ranking: v4`
 
 Branch `feat/ranking-v4` from `feat/ranking-v3`, in each repository, each in its own worktree. One commit per ticket, subject `ranking-v4 <ticket>: <what>`. Changes to the triage skill are limited to the ranking phase; quote every sentence added or changed.
@@ -85,6 +104,8 @@ Branch `feat/ranking-v4` from `feat/ranking-v3`, in each repository, each in its
 ### K1. Reach: per entry point, with lynceus' definitions
 - The ranker lists the entry points through which the vulnerability is triggered: `entry_points`, eight at most, each with `file`, `handler` (the route, queue, job or function as named in the code), `kind`, `who_can_reach`, and `auth_evidence` (file and line of the check, or of the place where a check is missing).
 - The values of `kind` and `who_can_reach` and their definitions are those lynceus uses for its own entry points, copied from its hunt prompt, not rewritten. Quote them in `docs/ranking-v4.md`.
+- If A6 shows that a list of entry points already exists for the scan, the ranker picks the entry points of the finding in that list, and may add one that is missing, marked `added`. It does not write the same entry point again in its own words.
+- Nothing here reads the code of the target by rule: no pattern, no parser of routes or annotations. An entry point exists because an agent stated it with its evidence.
 - Entry points that are not a web route (message consumer, scheduled job, file import): rated as lynceus rates them. If its prompt does not say, take the value its stored findings show most often for that kind, and write the table kind against value.
 - Python: the reach of each entry point comes from `who_can_reach` by the mapping of v3; **the reach of the finding is that of its most exposed entry point**, and the trace names it. lynceus reports one finding per entry point and we compare with the highest of them: this is the same rule on our side.
 - One entry point, one value inside a triage: Python gathers every entry point stated by the rankers in `entry_points.json` (key: file and handler). An entry point stated with two values by two findings is a conflict: counted, listed, resolved by the most frequent value, the more exposed on a tie; the findings are computed with the resolved value.
@@ -145,7 +166,7 @@ Duration, from the time of the ranking phase per confirmed finding in the single
 ### M3. Report `reports/ranking-v4/REPORT.md`, generated by a script
 1. **Pairs**, per target, v2, v3 and v4 side by side: number of pairs; same level; under-rated by one level, by two or more; above. Then the same for `same place` alone.
 2. **Each pair still under-rated under v4**, in a local list: the factor that holds it, the fact stated with the reference of its evidence, and lynceus' value for that factor where it is stored.
-3. **The pairs lynceus rates critical**: our level under v4.
+3. **Every lynceus critical, one by one**: the table of A2 with one more column, our level under v4, and for each one still under critical the factor that holds it with the fact stated.
 4. **Facts against lynceus, v3 then v4**: reach agreement on the pairs; agreement on the number of preconditions; share of findings with a chain, per triage; conflicts between entry points, and how they were resolved.
 5. **Stability**: `A-1` against `A-2` on the same input (same reach, same preconditions, same chain, same severity); and the same finding confirmed by two triages, v3 against v4.
 6. **The other side**: findings without a pair by level and confidence, v3 against v4; those that rise to HIGH or CRITICAL under v4, by family. With a full report: the pairs where we are above lynceus.
@@ -160,6 +181,28 @@ v4 is proposed as the default if, on both targets:
 - every pair still under-rated is listed with its cause.
 
 Otherwise say which condition failed, with the numbers. The default does not change until the maintainer has read the report.
+
+## Part 4 — the reference document `docs/ranking-reference.md` (versioned)
+
+For a reader who knows neither tool. Tables first, twelve rows at most each, no text of a finding, no name or path of the target. Sections R1, R2 and R4 are written during Part 1; R3 at the end of Part 2; R3 to R6 are completed after the measure.
+
+### R1. The two pipelines, step by step
+One row per step from the code to the severity shown in the report, one column per tool. For each step: who does it (an agent, Python, nobody), what it receives, what it writes and where. The rows must include: what one finding is (one per entry point, or one per cause covering several); who lists entry points; who states the facts; who decides the severity; what can change the severity afterwards (their proof-of-concept step, our challenge); what is stored and can be computed again without a model.
+
+### R2. The severity rule of each, factor by factor
+One row per factor (reach, privileges and preconditions, impact, chaining), columns lynceus, anduril v2, v3, v4. In each cell: the definition used, who states the value, for which place of the finding, and how the factor lowers the level. Then the tree itself, as in `docs/ranking-v3-facts.md`.
+
+### R3. What v4 changes
+One row per change of K1 to K6: how it was in v3, how it is in v4, who is responsible for it now (agent or Python), the measure that motivated it, and after the measure the number of pairs and of findings without pair it moved.
+
+### R4. The lynceus criticals
+The table of A2, ids and values only, with the v4 column once measured.
+
+### R5. Three findings followed through both systems
+Rewritten in general terms: a pair that lynceus rates critical, a pair that v4 brings to lynceus' level, a pair still under-rated. For each: what lynceus stated and concluded, what our ranker stated under v3 then under v4, what Python computed at each line of the tree.
+
+### R6. Limits
+What lynceus does that a static scanner cannot (the proof-of-concept step), what this comparison cannot see (reports that hold the top levels only, findings of ours without a pair), and what is still decided by an agent on our side.
 
 ## Constraints
 - The tree of v3 is not changed and no threshold is tuned. The work is on the facts and on their mapping.
@@ -178,10 +221,13 @@ Before the measure:
 ```
 H: reports/ versioned <yes | no> ; hand-check files <two paths>, filled <yes | no>
 A1: pairs per triage <n each> ; distinct findings <n per target> ; the two sums explained <one line each>
-A2: pairs with a lynceus critical <n> ; our level v2 / v3 <list> ; held by <factor>
+A2: lynceus criticals <n per target> ; covered <n>, of which same place <n>, covers <n> ; not covered <n>: <furthest point reached, n each> ; rated critical by us under v3 <n>
+    one line per lynceus critical: <id> ; <class> ; ours v2 / v3 <levels> ; reach ours / theirs ; preconditions ours / theirs ; held by <factor | not reported by the scan | not confirmed>
+    lynceus findings with the reach and preconditions of the top of the tree, rated one level under it <n / N>
 A3: the table compared <what>
 A4: under-rated under v3 <n / N> ; freed by reach alone <n>, preconditions alone <n>, both <n>, chaining as well <n>, impact as well <n>
 A5: full report <given | none> ; pairs where we are above <n / N>
+A6: entry points already stored by <step, or nothing> ; written by <agent | rule> ; the ranker picks in that list <yes | no>
 K1: values of kind <list> ; values of who_can_reach <list> ; entry points that are not a web route rated <table> ; sentences changed <quotes>
 K2: sentences changed <quotes>
 K3: sentences changed <quotes>
@@ -189,12 +235,14 @@ K4: impact mapping <unchanged | changed: value, pairs freed>
 K5: tests <passed/total> ; v2 and v3 unchanged <proof>
 K6: covers by entry point <built> ; lists <path>
 PREDICTION: duration <n per pass> ; under-rated pairs expected <n / N>
+REFERENCE: docs/ranking-reference.md, sections written <list>
 ```
 After the measure:
 ```
 PAIRS A: v2 / v3 / v4: same <n / N each> ; under-rated by 1 <n each>, by 2 or more <n each> ; above <n each>
 PAIRS B: <same line>
-CRITICAL FOR LYNCEUS: <n pairs> ; our level under v4 <list>
+LYNCEUS CRITICALS: <n> ; covered <n> ; rated critical by us v3 -> v4 <n -> n>
+    one line per lynceus critical: <id> ; <class> ; ours v2 / v3 / v4 <levels> ; held by <factor and the fact stated | not reported by the scan | not confirmed>
 STILL UNDER-RATED: held by reach <n>, preconditions <n>, chaining <n>, impact <n>
 FACTS: reach agreement v3 -> v4 <n / N -> n / N> ; preconditions <same> ; chain share per triage <n / N each> ; entry point conflicts <n>
 STABILITY: same input twice, same severity <n / N> ; two triages, same severity v3 <n / N>, v4 <n / N>
@@ -203,5 +251,7 @@ COVERAGE: pairs that changed class <n> ; mention only left <n> ; top two lynceus
 COST: ranking phase per finding v3 <duration, tokens>, v4 <duration, tokens>
 CORRECTION ROUND: <changes with the number each moved, or none>
 VERDICT: v4 <proposed as default | not, condition failed>
+REFERENCE: docs/ranking-reference.md, sections completed <list>
 DISAGREEMENTS: <points of this prompt you think are wrong, with evidence, or none>
 ```
+After each of the two reports, print sections R1, R2 and R3 of the reference document as they are.

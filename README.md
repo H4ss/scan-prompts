@@ -14,7 +14,7 @@ Triage : `2026-11-27-01`, appliqué (remplace `-07`). Une seule session avec 16 
 
 Classement : `2026-11-27-02` et `2026-11-27-04`, appliqués (v3 : l'arbre de sévérité de lynceus calculé en Python, preuves dans un champ confiance, jugé paire par paire ; puis mesures en lecture seule). Conclusion : la formule n'est plus réglée, ce sont les faits qui diffèrent.
 
-Brouillon, à valider par le mainteneur avant collage : `2026-11-29-01`, classement v4. L'arbre de v3 reçoit des faits énoncés par point d'entrée avec les définitions de lynceus (qui peut atteindre le point d'entrée, préconditions fortes seulement, chaîne nommée). Règle : un finding apparié à lynceus n'est jamais classé sous le plus haut niveau de sa paire. Mesuré par un rejeu de la seule phase de classement sur les findings confirmés déjà stockés ; les sorties vont dans `reports/`, hors versionnement.
+À coller : `2026-11-29-01`, classement v4. L'arbre de v3 reçoit des faits énoncés par point d'entrée avec les définitions de lynceus (qui peut atteindre le point d'entrée, préconditions fortes seulement, chaîne nommée). Règle : un finding apparié à lynceus n'est jamais classé sous le plus haut niveau de sa paire. Mesuré par un rejeu de la seule phase de classement sur les findings confirmés déjà stockés ; les sorties vont dans `reports/`, hors versionnement. Le prompt laisse aussi le suivi un par un de chaque critical de lynceus, et un document de référence qui compare les deux systèmes de classement et ce que v4 change.
 
 Brouillon, sujet suivant (couverture du scan) : `2026-11-27-03`, écarts entre deux scans du même code (zone absente, fichier non lu, lu sans rien signaler, perdu au triage), ce que le gap-fill apporte, puis deux passes de l'étape scan seule ; proposition sans construction.
 

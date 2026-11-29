@@ -10,11 +10,13 @@ Nuit de mesure : `2026-11-25-09` (remplace `-08` : correctifs de l'étape scan d
 
 Nuit du 26 : `2026-11-26-10`, appliqué (reprises des unités de scan vérifiées sur un scan complet ; triage par lots, en série ou en parallèle, écarté au profit de la session unique).
 
-À coller : `2026-11-27-01` (remplace `-07`). Triage en une seule session avec 16 sous-agents : surveillance sur tout l'arbre de sessions, un fichier par verdict, limite d'étapes non fatale, durée par phase dans les métriques. Une seule mesure : rejeu du triage du scan de la nuit, comparé aux trois triages existants.
+Triage : `2026-11-27-01`, appliqué (remplace `-07`). Une seule session avec 16 sous-agents : surveillance sur tout l'arbre de sessions, un fichier par verdict, limite d'étapes non fatale, durée par phase dans les métriques. Mesuré par un rejeu du triage du scan de la nuit ; la session unique est retenue.
 
-Classement : `2026-11-27-02`, appliqué (v3 : l'arbre de sévérité de lynceus calculé en Python, preuves dans un champ confiance, jugé paire par paire). À coller : `2026-11-27-04`, mesures en lecture seule pour écrire le plan suivant (couverture par niveau, accord facteur par facteur, ce qui fait baisser chaque paire, préconditions par type, simulations de variantes, stabilité) ; rien n'est construit.
+Classement : `2026-11-27-02` et `2026-11-27-04`, appliqués (v3 : l'arbre de sévérité de lynceus calculé en Python, preuves dans un champ confiance, jugé paire par paire ; puis mesures en lecture seule). Conclusion : la formule n'est plus réglée, ce sont les faits qui diffèrent.
 
-Brouillon, à valider par le mainteneur avant collage : `2026-11-27-03`, écarts entre deux scans du même code (zone absente, fichier non lu, lu sans rien signaler, perdu au triage), ce que le gap-fill apporte, puis deux passes de l'étape scan seule ; proposition sans construction.
+Brouillon, à valider par le mainteneur avant collage : `2026-11-29-01`, classement v4. L'arbre de v3 reçoit des faits énoncés par point d'entrée avec les définitions de lynceus (qui peut atteindre le point d'entrée, préconditions fortes seulement, chaîne nommée). Règle : un finding apparié à lynceus n'est jamais classé sous le plus haut niveau de sa paire. Mesuré par un rejeu de la seule phase de classement sur les findings confirmés déjà stockés ; les sorties vont dans `reports/`, hors versionnement.
+
+Brouillon, sujet suivant (couverture du scan) : `2026-11-27-03`, écarts entre deux scans du même code (zone absente, fichier non lu, lu sans rien signaler, perdu au triage), ce que le gap-fill apporte, puis deux passes de l'étape scan seule ; proposition sans construction.
 
 À part : `2026-11-26-06` (relevé de faits, sans code, pour un futur script de contrôle des scans dans l'orchestrateur et le réveil d'opencode sur événement ; remplace `-03`).
 

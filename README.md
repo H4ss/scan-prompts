@@ -95,3 +95,5 @@ python3 factory/fx.py start path/to/T-123.md
 ```
 
 Puis la sonde de permissions et le ticket pilote (DEV-FACTORY.md, « Mise en service »).
+
+Suivi des changements : `changes/`, un fichier par changement du pipeline (avant / après, statut `proposed`, `validated` ou `withdrawn`).

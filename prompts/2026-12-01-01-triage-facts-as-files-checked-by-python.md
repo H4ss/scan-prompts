@@ -1,7 +1,7 @@
 ---
 id: 2026-12-01-01
 date: 2026-12-01
-version: 1
+version: 2
 contract: "0.2"
 target: opencode-build
 tickets: []
@@ -108,6 +108,9 @@ Behind the same setting.
 ## Constraints
 - No scan. No end-to-end run. The only model calls are those of Part 4 and the ten candidates of Part 5.
 - The definitions of v4, the tree, the tables and the challenge are not changed. What moves is where the instruction lives and how the answer is written.
+- **The texts that make an agent reason are never rewritten or summarised**: the procedure and the exclusion rules of the verifier, the definitions of the ranker. They are moved word for word. For each text moved, show a diff that proves it is identical.
+- For the ranker, list each step of the old prompt that is removed, with the reason. A step that serves the reasoning, and not only the filling of a field, is kept: say which ones were kept for that reason.
+- In doubt, keep the text.
 - With `transport: legacy` every test that passed still passes and a triage behaves as before.
 - Nothing of lynceus reaches an agent. `facts check` never reads a lynceus file.
 - A gate that fails ends the night there: report, do not work around it, do not start the next step.
@@ -129,6 +132,7 @@ PART 0: still under-rated on C, by cause <cause: n> ; lynceus critical we cover:
 1e: spellings of one id <list>, written by <who>
 1f: fences repaired <n>
 PART 2: variant built <command | brief files> ; tests <passed/total>
+TEXTS MOVED: <text: identical, proved by diff> ; ranker steps removed <step: reason> ; kept for the reasoning <list>
 PART 3: skill triage-rank <lines> ; setting <name>, default legacy ; legacy unchanged <proof>
 ```
 After Parts 4 and 5:
